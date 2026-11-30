@@ -34,21 +34,14 @@ services:
 
   homelab-tunnel:
     container_name: homelab-tunnel
-    build:
-      context: "https://github.com/openai/tunnel-client.git#${TUNNEL_CLIENT_VERSION:-v0.0.10}"
-      args:
-        GIT_SHA: ${TUNNEL_CLIENT_VERSION:-v0.0.10}
-    image: homelab-tunnel:local
-    command:
-      - --control-plane.api-key=env:CONTROL_PLANE_API_KEY
-      - --control-plane.tunnel-id=${TUNNEL_ID:?Set TUNNEL_ID in .env}
-      - --mcp.server-url=http://homelab-server:8000/mcp
+    image: ghcr.io/openai/tunnel-client-runtime:v0.0.21
     user: "65532:65532"
     environment:
+      CONTROL_PLANE_API_KEY: ${CONTROL_PLANE_API_KEY:?Set CONTROL_PLANE_API_KEY in .env}
+      CONTROL_PLANE_TUNNEL_ID: ${CONTROL_PLANE_TUNNEL_ID:?Set CONTROL_PLANE_TUNNEL_ID in .env}
       LOG_LEVEL: info
       LOG_FORMAT: json
       HOME: /tmp
-      CONTROL_PLANE_API_KEY: ${CONTROL_PLANE_API_KEY:?Set CONTROL_PLANE_API_KEY in .env}
     tmpfs:
       - /tmp:size=16m,mode=1777
     networks:
@@ -63,34 +56,6 @@ services:
     depends_on:
       - homelab-server
     restart: unless-stopped
-
-
-#  cloudflared:
-#    container_name: homelab-cloudflared
-#    image: cloudflare/cloudflared:latest
-#    command:
-#      - tunnel
-#      - --no-autoupdate
-#      - run
-#      - --token-file
-#      - /run/secrets/cloudflare_tunnel_token
-#    user: "65532:65532"
-#    secrets:
-#      - cloudflare_tunnel_token
-#    tmpfs:
-#      - /tmp:size=16m,mode=1777
-#    networks:
-#      - homelab-backend
-#      - homelab-egress
-#    cap_drop:
-#      - ALL
-#    security_opt:
-#      - no-new-privileges:true
-#    read_only: true
-#    pids_limit: 64
-#    depends_on:
-#      - homelab-server
-#    restart: unless-stopped
 
 networks:
   homelab-backend:
